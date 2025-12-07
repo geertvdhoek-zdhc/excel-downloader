@@ -2,22 +2,58 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Custom table styling */
-.custom-table {
-  width: 700px !important;
-  word-wrap: break-word;
-  table-layout: fixed;
+/* Force light mode */
+html {
+  color-scheme: light;
+  background-color: #ffffff;
 }
 
-.custom-table td {
-  white-space: normal !important;
-  word-wrap: break-word;
+body {
+  background-color: #ffffff !important;
+  color: #1f2937 !important;
+}
+
+/* Ensure light theme for DaisyUI */
+[data-theme="light"] {
+  --p: 259 94% 51%;
+  --pf: 259 94% 41%;
+  --pc: 0 0% 100%;
+  --s: 314 100% 47%;
+  --sf: 314 100% 37%;
+  --sc: 0 0% 100%;
+  --a: 174 60% 51%;
+  --af: 174 60% 41%;
+  --ac: 0 0% 100%;
+  --n: 219 14% 28%;
+  --nf: 219 14% 18%;
+  --nc: 0 0% 100%;
+  --b1: 0 0% 100%;
+  --b2: 0 0% 95%;
+  --b3: 180 2% 90%;
+  --bc: 215 28% 17%;
+  --in: 198 93% 60%;
+  --inc: 198 100% 12%;
+  --su: 158 64% 52%;
+  --suc: 158 100% 10%;
+  --wa: 43 96% 56%;
+  --wac: 43 100% 11%;
+  --er: 0 91% 71%;
+  --erc: 0 100% 14%;
+  --rounded-box: 1rem;
+  --rounded-btn: 0.5rem;
+  --rounded-badge: 1.9rem;
+  --animation-btn: 0.25s;
+  --animation-input: 0.2s;
+  --btn-focus-scale: 0.95;
+  --border-btn: 1px;
+  --tab-border: 1px;
+  --tab-radius: 0.5rem;
 }
 
 /* Column E styling */
 .column-e {
   font-style: italic;
-  color: gray;
+  color: #6b7280 !important;
 }
 
 /* Selectbox styling */
@@ -25,33 +61,80 @@ select {
   max-width: 200px;
 }
 
+/* Input field improvements */
+.input,
+.select,
+.textarea {
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  margin: 0.25rem 0;
+  background-color: #ffffff;
+  color: #111827;
+  transition: all 0.2s;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: #9ca3af;
+}
+
+/* Form controls spacing */
+.form-control {
+  margin-bottom: 1rem;
+}
+
+.label {
+  margin-bottom: 0.5rem;
+}
+
+.label-text {
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 0.25rem;
+}
+
 /* File uploader styling */
 .file-uploader {
-  margin-bottom: 2rem;
-  border: 2px dashed #cccccc;
-  border-radius: 4px;
+  border: 2px dashed #9ca3af;
+  border-radius: 0.5rem;
   padding: 2rem;
   text-align: center;
-  background: #f8f9fa;
+  background: #f9fafb;
   transition: all 0.3s ease;
+  color: #374151;
 }
 
 .file-uploader:hover {
   border-color: #4CAF50;
   background: #f0f4f0;
+  border-width: 3px;
 }
 
 .file-uploader.drag-active {
   border-color: #4CAF50;
   background: #e8f5e9;
+  border-width: 3px;
 }
 
-/* Preview area styling */
-.preview-area {
-  margin-top: 1rem;
-  padding: 1rem;
-  background: #ffffff;
-  border-radius: 4px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+/* Processed table styling */
+.processed-table {
+  width: 100%;
+  word-wrap: break-word;
+  table-layout: auto;
+}
+
+.processed-table td {
+  white-space: normal !important;
+  word-wrap: break-word;
+  max-width: 300px;
 }
 

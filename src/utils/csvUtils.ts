@@ -1,6 +1,6 @@
 import Papa from 'papaparse'
 
-export function parseCsvFile(file: File): Promise<string[][]> {
+export function parseCsvFile(file: File, delimiter: string = ';'): Promise<string[][]> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     
@@ -11,7 +11,7 @@ export function parseCsvFile(file: File): Promise<string[][]> {
         const textWithoutBom = text.replace(/^\ufeff/, '')
         
         Papa.parse(textWithoutBom, {
-          delimiter: ';',
+          delimiter: delimiter,
           skipEmptyLines: false,
           complete: (results: Papa.ParseResult<string[]>) => {
             resolve(results.data as string[][])
@@ -48,7 +48,7 @@ export function processColumn4(value: string | null): string | null {
   return items.join('\n')
 }
 
-export function convertToCsv(data: string[][], delimiter: string = ';'): string {
+export function convertToCsv(data: (string | null)[][], delimiter: string = ';'): string {
   return data.map(row => 
     row.map(cell => {
       // Escape cells that contain delimiter, newline, or quotes

@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { parseCsvFile } from '../utils/csvUtils'
 import type { ProcessedData } from '../types'
+import { useSettings } from './useSettings'
 
 export function useCsvProcessor() {
   const rawData = ref<string[][]>([])
@@ -8,9 +9,10 @@ export function useCsvProcessor() {
   const rows = ref<(string | null)[][]>([])
   const originalRowCount = ref(0)
   const filteredRowCount = ref(0)
+  const { settings } = useSettings()
 
   async function processFile(file: File): Promise<ProcessedData> {
-    const data = await parseCsvFile(file)
+    const data = await parseCsvFile(file, settings.csvDelimiter)
     
     if (data.length === 0) {
       throw new Error('CSV file is empty')
@@ -20,10 +22,13 @@ export function useCsvProcessor() {
     headers.value = data[0] as string[]
     originalRowCount.value = data.length - 1 // Exclude header
 
-    // Filter rows where column C (index 2) is empty
-    const filteredRows = data.slice(1).filter(row => {
-      return row[2] !== null && row[2] !== undefined && row[2].trim() !== ''
-    })
+    // Filter rows where column C (index 2) is empty (if auto-filter is enabled)
+    let filteredRows = data.slice(1)
+    if (settings.autoFilterEmptyRows) {
+      filteredRows = filteredRows.filter(row => {
+        return row[2] !== null && row[2] !== undefined && row[2].trim() !== ''
+      })
+    }
 
     // Remove column G (index 6) if it exists
     const processedRows = filteredRows.map(row => {
