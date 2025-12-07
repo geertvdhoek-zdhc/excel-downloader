@@ -56,7 +56,10 @@ function handleFilenameInput() {
 }
 
 function downloadCsv() {
-  const csvContent = convertToCsv([props.data.headers, ...props.data.rows])
+  const csvContent = convertToCsv([
+    props.data.headers,
+    ...props.data.rows.map(row => row.map(cell => cell ?? ''))
+  ])
   const csvWithBom = addBomToCsv(csvContent)
   const blob = new Blob([csvWithBom], { type: 'text/csv;charset=utf-8;' })
   saveAs(blob, `${localFilename.value}.csv`)

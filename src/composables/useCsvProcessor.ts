@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { parseCsvFile } from '../utils/csvUtils'
 import type { ProcessedData } from '../types'
 

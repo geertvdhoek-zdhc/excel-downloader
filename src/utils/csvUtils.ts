@@ -13,10 +13,10 @@ export function parseCsvFile(file: File): Promise<string[][]> {
         Papa.parse(textWithoutBom, {
           delimiter: ';',
           skipEmptyLines: false,
-          complete: (results) => {
+          complete: (results: Papa.ParseResult<string[]>) => {
             resolve(results.data as string[][])
           },
-          error: (error) => {
+          error: (error: Error) => {
             reject(error)
           }
         })

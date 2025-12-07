@@ -8,7 +8,7 @@
       <div class="collapse-content">
         <p class="mb-4">Select values for Column E entries:</p>
         <div class="space-y-2">
-          <div v-for="(row, rowIndex) in data.rows" :key="rowIndex" class="flex items-center gap-4 mb-2">
+            <div v-for="(_row, rowIndex) in data.rows" :key="rowIndex" class="flex items-center gap-4 mb-2">
             <label class="w-24">Row {{ rowIndex + 1 }}:</label>
             <select
               v-model="columnEValues[rowIndex]"

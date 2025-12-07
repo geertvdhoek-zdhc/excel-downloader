@@ -15,7 +15,7 @@ export async function convertToExcel(data: (string | null)[][], headers: string[
   headerRow.alignment = { wrapText: true }
   
   // Write data with processed column 4
-  data.forEach((row, rowIndex) => {
+  data.forEach((row) => {
     const processedRow = [...row]
     // Process column 4 (index 3) to add line breaks
     if (processedRow[3] !== null && processedRow[3] !== undefined) {
@@ -41,33 +41,39 @@ export async function convertToExcel(data: (string | null)[][], headers: string[
   
   // Add data validation for column E (index 4, 1-based = 5)
   const validOptions = ['Yes', 'N/A only onsite check', 'No']
-  const lastRow = data.length + 1 // +1 for header row
   
-  worksheet.getColumn(5).eachCell({ includeEmpty: false }, (cell, rowNumber) => {
-    if (rowNumber > 1) { // Skip header row
+  // Add data validation for column E
+  if (data.length > 0 && headers.length >= 5) {
+    worksheet.getCell('E2').dataValidation = {
+      type: 'list',
+      allowBlank: true,
+      formulae: [`"${validOptions.join(',')}"`]
+    }
+    // Apply to all cells in column E
+    for (let row = 2; row <= data.length + 1; row++) {
+      const cell = worksheet.getCell(row, 5)
       cell.dataValidation = {
         type: 'list',
         allowBlank: true,
         formulae: [`"${validOptions.join(',')}"`]
-      } as ExcelJS.DataValidation
+      }
     }
-  })
+  }
   
   // Add validation for column F (index 5, 1-based = 6) to make it mandatory
-  if (headers.length >= 6) {
-    worksheet.getColumn(6).eachCell({ includeEmpty: false }, (cell, rowNumber) => {
-      if (rowNumber > 1) { // Skip header row
-        cell.dataValidation = {
-          type: 'textLength',
-          operator: 'greaterThan',
-          formulae: ['0'],
-          allowBlank: false,
-          showErrorMessage: true,
-          errorTitle: 'Column F is mandatory',
-          error: "If Column E is 'Yes', provide a reference to the right document. If 'No', provide an explanation."
-        }
+  if (headers.length >= 6 && data.length > 0) {
+    for (let row = 2; row <= data.length + 1; row++) {
+      const cell = worksheet.getCell(row, 6)
+      cell.dataValidation = {
+        type: 'textLength',
+        operator: 'greaterThan',
+        formulae: ['0'],
+        allowBlank: false,
+        showErrorMessage: true,
+        errorTitle: 'Column F is mandatory',
+        error: "If Column E is 'Yes', provide a reference to the right document. If 'No', provide an explanation."
       }
-    })
+    }
   }
   
   // Generate Excel file buffer
