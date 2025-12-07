@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom table styling */
+.custom-table {
+  width: 700px !important;
+  word-wrap: break-word;
+  table-layout: fixed;
+}
+
+.custom-table td {
+  white-space: normal !important;
+  word-wrap: break-word;
+}
+
+/* Column E styling */
+.column-e {
+  font-style: italic;
+  color: gray;
+}
+
+/* Selectbox styling */
+select {
+  max-width: 200px;
+}
+
+/* File uploader styling */
+.file-uploader {
+  margin-bottom: 2rem;
+  border: 2px dashed #cccccc;
+  border-radius: 4px;
+  padding: 2rem;
+  text-align: center;
+  background: #f8f9fa;
+  transition: all 0.3s ease;
+}
+
+.file-uploader:hover {
+  border-color: #4CAF50;
+  background: #f0f4f0;
+}
+
+.file-uploader.drag-active {
+  border-color: #4CAF50;
+  background: #e8f5e9;
+}
+
+/* Preview area styling */
+.preview-area {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
