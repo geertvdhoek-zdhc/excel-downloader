@@ -1,7 +1,18 @@
 import { ref } from 'vue'
-import { parseCsvFile } from '../utils/csvUtils'
+import { parseCsvFileRaw, applyCsvStrategy, type CsvParseResult, type CsvValidationStrategy } from '../utils/csvUtils'
 import type { ProcessedData } from '../types'
 import { useSettings } from './useSettings'
+
+export interface ProcessFileResult {
+  data: ProcessedData
+}
+
+export interface ProcessFileValidationNeeded {
+  needsValidation: true
+  parseResult: CsvParseResult
+}
+
+export type ProcessFileOutcome = ProcessFileResult | ProcessFileValidationNeeded
 
 export function useCsvProcessor() {
   const rawData = ref<string[][]>([])
@@ -11,18 +22,15 @@ export function useCsvProcessor() {
   const filteredRowCount = ref(0)
   const { settings } = useSettings()
 
-  async function processFile(file: File): Promise<ProcessedData> {
-    const data = await parseCsvFile(file, settings.csvDelimiter)
-    
+  function processDataToResult(data: string[][], validationNotice?: string): ProcessedData {
     if (data.length === 0) {
       throw new Error('CSV file is empty')
     }
 
     rawData.value = data
     headers.value = data[0] as string[]
-    originalRowCount.value = data.length - 1 // Exclude header
+    originalRowCount.value = data.length - 1
 
-    // Filter rows where column C (index 2) is empty (if auto-filter is enabled)
     let filteredRows = data.slice(1)
     if (settings.autoFilterEmptyRows) {
       filteredRows = filteredRows.filter(row => {
@@ -30,17 +38,15 @@ export function useCsvProcessor() {
       })
     }
 
-    // Remove column G (index 6) if it exists
     const processedRows = filteredRows.map(row => {
       const newRow = [...row]
       if (newRow.length > 6) {
-        newRow.splice(6, 1) // Remove column G
+        newRow.splice(6, 1)
       }
       return newRow.map(cell => cell ?? null)
     })
 
-    // Update headers if column G was removed
-    const processedHeaders = headers.value.length > 6 
+    const processedHeaders = headers.value.length > 6
       ? headers.value.filter((_, index) => index !== 6)
       : headers.value
 
@@ -52,8 +58,40 @@ export function useCsvProcessor() {
       headers: processedHeaders,
       rows: processedRows,
       originalRowCount: originalRowCount.value,
-      filteredRowCount: filteredRowCount.value
+      filteredRowCount: processedRows.length,
+      validationNotice
     }
+  }
+
+  async function processFile(file: File): Promise<ProcessFileOutcome> {
+    const parseResult = await parseCsvFileRaw(file, settings.csvDelimiter)
+
+    if (parseResult.data.length === 0) {
+      throw new Error('CSV file is empty')
+    }
+
+    if (parseResult.problematicRowIndices.length === 0) {
+      const result = processDataToResult(parseResult.data)
+      return { data: result }
+    }
+
+    return {
+      needsValidation: true,
+      parseResult
+    }
+  }
+
+  function processFileWithStrategy(
+    parseResult: CsvParseResult,
+    strategy: CsvValidationStrategy
+  ): ProcessedData | null {
+    const { data, notice } = applyCsvStrategy(parseResult, strategy)
+
+    if (strategy === 'abort' || data.length === 0) {
+      return null
+    }
+
+    return processDataToResult(data, notice)
   }
 
   function updateRow(rowIndex: number, columnIndex: number, value: string | null) {
@@ -77,6 +115,7 @@ export function useCsvProcessor() {
     originalRowCount,
     filteredRowCount,
     processFile,
+    processFileWithStrategy,
     updateRow,
     getProcessedData
   }

@@ -3,5 +3,6 @@ export interface ProcessedData {
   rows: (string | null)[][]
   originalRowCount: number
   filteredRowCount: number
+  validationNotice?: string
 }
 

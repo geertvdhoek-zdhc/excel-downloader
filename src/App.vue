@@ -3,7 +3,10 @@
     <div class="container mx-auto px-4 py-8 max-w-7xl">
       <div class="mb-8 flex justify-between items-start">
         <div>
-          <h1 class="text-4xl font-bold mb-2 text-gray-900">CSV File Processor</h1>
+          <div class="flex items-baseline gap-3">
+            <h1 class="text-4xl font-bold mb-2 text-gray-900">CSV File Processor</h1>
+            <span class="text-sm font-medium text-gray-500">v{{ version }}</span>
+          </div>
           <p class="text-gray-700">Process CSV files with encoding and validation</p>
         </div>
         <button
@@ -54,6 +57,9 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+
+declare const __APP_VERSION__: string
+const version = __APP_VERSION__
 import FileUploader from './components/FileUploader.vue'
 import DataPreview from './components/DataPreview.vue'
 import DataEditor from './components/DataEditor.vue'

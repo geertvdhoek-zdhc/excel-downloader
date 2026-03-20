@@ -1,5 +1,12 @@
 <template>
-  <div class="card bg-white border border-gray-200 shadow-md">
+  <div>
+    <div v-if="data.validationNotice" class="alert bg-amber-50 border border-amber-200 text-amber-900 mb-4">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+      </svg>
+      <span class="font-medium">{{ data.validationNotice }}</span>
+    </div>
+    <div class="card bg-white border border-gray-200 shadow-md">
     <div class="card-body p-0">
       <div class="collapse collapse-arrow">
         <input type="checkbox" :checked="isExpanded" @change="isExpanded = ($event.target as HTMLInputElement).checked" />
@@ -53,6 +60,7 @@
         </div>
       </div>
     </div>
+  </div>
   </div>
 </template>
 
