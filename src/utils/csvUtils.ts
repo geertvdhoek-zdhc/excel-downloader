@@ -1,20 +1,47 @@
 import Papa from 'papaparse'
 
+/**
+ * Normalizes CSV rows that have more columns than expected due to unquoted delimiters
+ * within cell values (e.g. semicolons in the File column). Merges overflow columns
+ * from the File column (index 3) back into a single cell.
+ */
+export function normalizeCsvRows(data: string[][], expectedColumns: number): string[][] {
+  if (data.length === 0) return data
+
+  return data.map((row) => {
+    if (row.length <= expectedColumns) return row
+
+    // Merge columns 4 through (n - 3) into the File column (index 3)
+    // Structure: Chapter, Question, Answer Value, File, Accept review, Shared comment, Peer-review
+    const firstThree = row.slice(0, 3)
+    const fileColumnParts = row.slice(3, row.length - 3)
+    const lastThree = row.slice(-3)
+
+    const mergedFile = fileColumnParts.join(';').trim()
+
+    return [...firstThree, mergedFile, ...lastThree]
+  })
+}
+
 export function parseCsvFile(file: File, delimiter: string = ';'): Promise<string[][]> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
-    
+
     reader.onload = (e) => {
       try {
         const text = e.target?.result as string
         // Remove BOM if present
         const textWithoutBom = text.replace(/^\ufeff/, '')
-        
+
         Papa.parse(textWithoutBom, {
           delimiter: delimiter,
           skipEmptyLines: false,
           complete: (results: Papa.ParseResult<string[]>) => {
-            resolve(results.data as string[][])
+            const data = results.data as string[][]
+            // Determine expected column count from header
+            const expectedColumns = data.length > 0 ? data[0].length : 7
+            const normalized = normalizeCsvRows(data, expectedColumns)
+            resolve(normalized)
           },
           error: (error: Error) => {
             reject(error)
@@ -24,11 +51,11 @@ export function parseCsvFile(file: File, delimiter: string = ';'): Promise<strin
         reject(error)
       }
     }
-    
+
     reader.onerror = () => {
       reject(new Error('Failed to read file'))
     }
-    
+
     reader.readAsText(file, 'utf-8')
   })
 }
