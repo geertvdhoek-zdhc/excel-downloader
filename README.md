@@ -2,9 +2,11 @@
 
 A Vue 3 application for processing Supplier to Zero review CSV files and exporting them as CSV or Excel. Processing happens in the browser. Files are not uploaded to a server.
 
-The live app is hosted on GitHub Pages:
+The intended GitHub Pages URL is:
 
 **https://geertvdhoek-zdhc.github.io/excel-downloader/**
+
+That URL is not live until the repository is public, Pages is set to GitHub Actions, and this branch is merged to `main`.
 
 ## Features
 

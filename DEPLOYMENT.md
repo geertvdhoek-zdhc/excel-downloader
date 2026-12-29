@@ -1,10 +1,10 @@
 # Deployment Guide
 
-The CSV File Processor is hosted on GitHub Pages:
+The CSV File Processor is set up for GitHub Pages:
 
 **https://geertvdhoek-zdhc.github.io/excel-downloader/**
 
-Pushes to `main` rebuild and publish the site through GitHub Actions.
+That URL is not live yet. After this change is on `main`, the repository is public, and Pages uses GitHub Actions, pushes to `main` rebuild and publish the site.
 
 ## One-time setup
 
