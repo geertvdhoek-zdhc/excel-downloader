@@ -7,7 +7,11 @@ import { dirname, join } from 'node:path'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const pkg = JSON.parse(readFileSync(join(__dirname, 'package.json'), 'utf-8'))
 
-export default defineConfig({
+// GitHub Pages project site: https://geertvdhoek-zdhc.github.io/excel-downloader/
+const pagesBase = '/excel-downloader/'
+
+export default defineConfig(({ command }) => ({
+  base: command === 'build' && process.env.GITHUB_PAGES === 'true' ? pagesBase : '/',
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version)
   },
@@ -17,5 +21,4 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
   }
-})
-
+}))

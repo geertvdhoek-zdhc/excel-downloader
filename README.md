@@ -1,16 +1,23 @@
 # CSV File Processor - Vue.js Application
 
-A modern Vue 3 application for processing CSV files with Excel export capabilities. Converted from a Streamlit application to a Vue.js SPA.
+A Vue 3 application for processing Supplier to Zero review CSV files and exporting them as CSV or Excel. Processing happens in the browser. Files are not uploaded to a server.
+
+The intended GitHub Pages URL is:
+
+**https://geertvdhoek-zdhc.github.io/excel-downloader/**
+
+That URL is not live until the repository is public, Pages is set to GitHub Actions, and this branch is merged to `main`.
 
 ## Features
 
-- 📤 Drag & drop CSV file upload
-- 👀 Data preview (first 5 rows)
-- 🔍 Automatic filtering of rows with empty column C
-- ✏️ Edit column E values with dropdown validation
-- 📊 Process column 4 (add line breaks between comma-separated items)
-- 💾 Download as CSV (with UTF-8 BOM) or Excel (with styling and validation)
-- 🎨 Modern UI with Tailwind CSS and DaisyUI
+- Drag and drop CSV file upload
+- Data preview (first 5 rows)
+- Automatic filtering of rows with empty column C
+- Edit column E values with dropdown validation
+- Process column 4 (add line breaks between comma-separated items)
+- Download as CSV (with UTF-8 BOM) or Excel (with styling and validation)
+- CSV validation when rows have inconsistent column counts
+- UI with Tailwind CSS and DaisyUI
 
 ## Tech Stack
 
@@ -45,54 +52,42 @@ npm run dev
 npm run build
 ```
 
+The production GitHub Pages build uses the `/excel-downloader/` base path. Local `npm run build` keeps `/` so `npm run preview` still works.
+
+To build exactly as GitHub Pages does:
+
+```bash
+GITHUB_PAGES=true npm run build
+```
+
 ### Preview Production Build
 
 ```bash
 npm run preview
 ```
 
-## Deployment to Vercel
+## Deployment
 
-### Option 1: Deploy via GitHub
+The app is deployed to GitHub Pages with GitHub Actions. Every push to `main` builds the app (`npm ci` and `npm run build`, including `vue-tsc`) and publishes `dist/`.
 
-1. **Push to GitHub:**
-   ```bash
-   git remote add origin <your-github-repo-url>
-   git branch -M main
-   git push -u origin main
-   ```
-
-2. **Connect to Vercel:**
-   - Go to [Vercel](https://vercel.com)
-   - Click "New Project"
-   - Import your GitHub repository
-   - Vercel will automatically detect the Vite configuration
-   - The `vercel.json` file is already configured for SPA routing
-   - Click "Deploy"
-
-3. **Automatic Deployments:**
-   - Every push to `main` will trigger a new deployment
-   - Pull requests will create preview deployments
-
-### Option 2: Deploy via Vercel CLI
-
-```bash
-npm install -g vercel
-vercel
-```
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the one-time GitHub Pages setup.
 
 ## Project Structure
 
 ```
+├── .github/workflows/    # GitHub Pages deploy
 ├── src/
 │   ├── components/       # Vue components
 │   │   ├── FileUploader.vue
 │   │   ├── DataPreview.vue
 │   │   ├── DataEditor.vue
-│   │   └── DownloadButtons.vue
+│   │   ├── DownloadButtons.vue
+│   │   ├── SettingsModal.vue
+│   │   └── CsvValidationModal.vue
 │   ├── composables/      # Vue composables
 │   │   ├── useCsvProcessor.ts
-│   │   └── useExcelGenerator.ts
+│   │   ├── useExcelGenerator.ts
+│   │   └── useSettings.ts
 │   ├── utils/            # Utility functions
 │   │   ├── csvUtils.ts
 │   │   └── excelUtils.ts
@@ -103,8 +98,7 @@ vercel
 ├── index.html            # HTML template
 ├── vite.config.ts        # Vite configuration
 ├── tailwind.config.js    # Tailwind configuration
-├── tsconfig.json         # TypeScript configuration
-└── vercel.json           # Vercel deployment configuration
+└── tsconfig.json         # TypeScript configuration
 ```
 
 ## CSV File Format
@@ -120,4 +114,3 @@ The application expects CSV files with:
 ## License
 
 ISC
-

@@ -1,96 +1,82 @@
 # Deployment Guide
 
-## Step 1: Create GitHub Repository
+The CSV File Processor is set up for GitHub Pages:
 
-1. Go to [GitHub](https://github.com) and sign in
-2. Click the "+" icon in the top right corner
-3. Select "New repository"
-4. Repository name: `excel-downloader` (or your preferred name)
-5. Description: "CSV File Processor - Vue.js Application"
-6. Choose **Public** or **Private**
-7. **DO NOT** initialize with README, .gitignore, or license (we already have these)
-8. Click "Create repository"
+**https://geertvdhoek-zdhc.github.io/excel-downloader/**
 
-## Step 2: Push to GitHub
+That URL is not live yet. After this change is on `main`, the repository is public, and Pages uses GitHub Actions, pushes to `main` rebuild and publish the site.
 
-After creating the repository, GitHub will show you commands. Use these:
+## One-time setup
+
+These steps are needed once, after the Pages workflow is on `main`.
+
+### 1. Make the repository public
+
+GitHub Pages for a project site on a free personal account requires a public repository.
+
+1. Open https://github.com/geertvdhoek-zdhc/excel-downloader
+2. Go to **Settings** → **General**
+3. Scroll to **Danger Zone**
+4. Click **Change visibility** → **Change to public**
+5. Confirm the repository name
+
+### 2. Enable GitHub Pages with GitHub Actions
+
+1. In the same repository, go to **Settings** → **Pages**
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**
+3. Save if GitHub asks you to
+
+### 3. Run the first deploy
+
+The workflow `.github/workflows/deploy-pages.yml` runs on every push to `main`. You can also start it by hand:
+
+1. Open the **Actions** tab
+2. Select **Deploy to GitHub Pages**
+3. Click **Run workflow** on `main`
+
+When the workflow finishes, the site is at:
+
+https://geertvdhoek-zdhc.github.io/excel-downloader/
+
+## What the workflow does
+
+1. Checks out the repository
+2. Installs dependencies with `npm ci`
+3. Builds with `npm run build` (`vue-tsc` and `vite build`)
+4. Sets the Vite base path to `/excel-downloader/` so scripts, styles, and assets load under the project site
+5. Copies `index.html` to `404.html` as a fallback
+6. Publishes `dist/` with the official GitHub Pages actions
+
+## Local production check
 
 ```bash
-git remote add origin https://github.com/YOUR_USERNAME/excel-downloader.git
-git branch -M main
-git push -u origin main
+npm ci
+GITHUB_PAGES=true npm run build
+npx vite preview --base /excel-downloader/
 ```
 
-Replace `YOUR_USERNAME` with your GitHub username.
-
-## Step 3: Deploy to Vercel
-
-### Option A: Via Vercel Dashboard (Recommended)
-
-1. Go to [Vercel](https://vercel.com) and sign in (use GitHub to sign in for easier integration)
-2. Click "Add New..." → "Project"
-3. Import your GitHub repository (`excel-downloader`)
-4. Vercel will auto-detect the project settings:
-   - **Framework Preset**: Vite
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-   - **Install Command**: `npm install`
-5. Click "Deploy"
-6. Wait for deployment to complete (usually 1-2 minutes)
-7. Your app will be live at a URL like: `https://excel-downloader.vercel.app`
-
-### Option B: Via Vercel CLI
-
-```bash
-# Install Vercel CLI globally
-npm install -g vercel
-
-# Deploy
-vercel
-
-# Follow the prompts:
-# - Set up and deploy? Yes
-# - Which scope? (select your account)
-# - Link to existing project? No
-# - Project name? excel-downloader
-# - Directory? ./
-# - Override settings? No
-```
-
-## Step 4: Configure Environment (if needed)
-
-Currently, no environment variables are required. If you need to add any later:
-
-1. Go to your Vercel project dashboard
-2. Settings → Environment Variables
-3. Add any required variables
-
-## Step 5: Automatic Deployments
-
-Once connected to GitHub:
-- **Production**: Every push to `main` branch triggers a new deployment
-- **Preview**: Every pull request gets a preview deployment URL
+Then open the preview URL and confirm the page loads with assets under `/excel-downloader/`.
 
 ## Troubleshooting
 
-### Build Fails
-- Check the build logs in Vercel dashboard
-- Ensure `package.json` has correct build scripts
-- Verify all dependencies are listed in `package.json`
+### The Pages URL returns 404
 
-### Routing Issues
-- The `vercel.json` file is already configured for SPA routing
-- All routes redirect to `index.html`
+- Confirm the repository is public
+- Confirm **Settings → Pages → Source** is **GitHub Actions**
+- Confirm the **Deploy to GitHub Pages** workflow succeeded on `main`
+- Wait a minute after the first successful deploy
 
-### Environment Variables
-- If you add environment variables, redeploy the project
+### The page loads without styles or scripts
 
-## Next Steps
+The production build must use `GITHUB_PAGES=true` so asset URLs start with `/excel-downloader/`. The GitHub Actions workflow sets that automatically.
 
-1. ✅ Push code to GitHub
-2. ✅ Deploy to Vercel
-3. ✅ Test the live application
-4. ✅ Share the URL with your team
+### Build fails
 
-Your application is now live! 🎉
+- Check the workflow logs in the **Actions** tab
+- Run `npm ci` and `npm run build` locally
+- Confirm `package.json` still has `"build": "vue-tsc && vite build"`
 
+## Automatic deployments
+
+- **Production:** every push to `main` publishes a new GitHub Pages deploy
+- Pull requests do not publish a Pages site
